@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0806">
+<title>Lamp Lab</title>
+<link rel="icon" type="image/png" href="icono.png">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="preload" href="fonts/Anton-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="lamplab.css?v=1">
+</head>
+<body>
+<svg width="0" height="0" class="almacen" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="luz" gradientUnits="userSpaceOnUse" x1="78" y1="88" x2="-330" y2="360">
+      <stop offset="0" stop-color="#ffd21e" stop-opacity=".72"/>
+      <stop offset=".3" stop-color="#ffd21e" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#ffd21e" stop-opacity="0"/>
+    </linearGradient>
+    <symbol id="i-shadow-theatre" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="21" fill="#ffd21e" stroke="#0b0806" stroke-width="3"/>
+      <path d="m13 10 7.500 6h7L35 10l1.500 15-5.500 6-7 8-7-8-5.500-6Z" fill="#0b0806"/>
+      <path d="m17.500 22.500 4.500 2.300M30.500 22.500 26 24.800" stroke="#ffd21e" stroke-width="2.400" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-my-home-gym" viewBox="0 0 48 48">
+      <path d="M16.500 20C10 4 38 4 31.500 20" fill="none" stroke="#0b0806" stroke-width="10" stroke-linecap="round"/>
+      <path d="M16.500 20C10 4 38 4 31.500 20" fill="none" stroke="#ff7a1a" stroke-width="4.500" stroke-linecap="round"/>
+      <path d="M24 16.500c9.500 0 16.500 6 16.500 14.500 0 5-2.200 9-5.500 13H13c-3.300-4-5.500-8-5.500-13C7.500 22.500 14.500 16.500 24 16.500Z" fill="#ff7a1a" stroke="#0b0806" stroke-width="3"/>
+      <path d="M14.500 30c.6-4 3-6.500 6.500-7.500" fill="none" stroke="#fff4e0" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-a-day-with-margaret" viewBox="0 0 48 48">
+      <path d="M33 23h3.500c4.500 0 6.500 3 5.500 6.500S37 36 31.500 36" fill="none" stroke="#0b0806" stroke-width="9"/>
+      <path d="M33 23h3.500c4.500 0 6.500 3 5.500 6.500S37 36 31.500 36" fill="none" stroke="#53e08a" stroke-width="3.500"/>
+      <path d="M6 19h28.500v11c0 7-5.500 11.500-14.200 11.500S6 37 6 30Z" fill="#53e08a" stroke="#0b0806" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M15 13.500c-3.500-3 3-4.500 0-9M25 13.500c-3.500-3 3-4.500 0-9" fill="none" stroke="#0b0806" stroke-width="3" stroke-linecap="round"/>
+      <path d="M4.500 45h33" stroke="#0b0806" stroke-width="3.500" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-dj-club" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="21.500" fill="#0b0806" stroke="#19c3e6" stroke-width="2.500"/>
+      <circle cx="24" cy="24" r="15" fill="none" stroke="#5e4c40" stroke-width="1.800"/>
+      <circle cx="24" cy="24" r="8" fill="#19c3e6"/><circle cx="24" cy="24" r="2.200" fill="#0b0806"/>
+      <path d="M10.500 20.500A14 14 0 0 1 20 10.600" fill="none" stroke="#fff4e0" stroke-width="2.600" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<template id="lampara">
+  <svg class="lampara" viewBox="0 0 200 186" aria-hidden="true" focusable="false">
+    <rect x="112" y="156" width="82" height="27" rx="8" fill="#fff4e0" stroke="#0b0806" stroke-width="6"/>
+    <path d="M118 172h70" stroke="#cdbba7" stroke-width="5" stroke-linecap="round"/>
+    <path d="m152 156 24-54" stroke="#0b0806" stroke-width="19" stroke-linecap="round"/>
+    <path d="m152 156 24-54" stroke="#fff4e0" stroke-width="8" stroke-linecap="round"/>
+    <g class="brazo">
+      <path d="m176 102-60-42" stroke="#0b0806" stroke-width="19" stroke-linecap="round"/>
+      <path d="m176 102-60-42" stroke="#fff4e0" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="176" cy="102" r="10" fill="#ff7a1a" stroke="#0b0806" stroke-width="6"/>
+      <g class="cabeza">
+        <path class="haz" d="M97 116-190 640-760 250 55 62Z" fill="url(#luz)"/>
+        <path d="M127 71c-3 5-12 5-20-6s-8-18-4-22 14-2 22 8 6 14 2 20Z" fill="#ff7a1a" stroke="#0b0806" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M120 73 99 45 55 60l43 57Z" fill="#fff4e0" stroke="#0b0806" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M113 74 97 104" stroke="#cdbba7" stroke-width="6" stroke-linecap="round"/>
+        <ellipse class="bombilla" cx="76.500" cy="88.500" rx="36" ry="13" transform="rotate(53 76.500 88.500)" stroke="#0b0806" stroke-width="6"/>
+        <ellipse class="brillo" cx="75" cy="89.500" rx="18" ry="6" transform="rotate(53 75 89.500)" fill="#fff"/>
+      </g>
+    </g>
+  </svg>
+</template>
+
+<noscript><p class="aviso">Esta página necesita JavaScript para abrir los datos.</p></noscript>
+
+<div class="puerta" id="puerta" data-modo="espera" hidden>
+  <form id="llave" novalidate>
+    <h1 class="logo">Lamp <span>Lab</span></h1>
+    <input class="sr" type="text" name="username" autocomplete="username" value="lamplab" tabindex="-1" aria-hidden="true" readonly>
+    <label for="clave">Contraseña</label>
+    <input id="clave" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="puerta-aviso">
+    <button class="boton" type="submit" id="encender">Encender</button>
+    <p class="puerta-aviso" id="puerta-aviso" role="alert"></p>
+  </form>
+</div>
+
+<div class="app" id="app" hidden>
+  <header class="cabecera">
+    <p class="logo">Lamp <span>Lab</span></p>
+    <button type="button" class="vivo" id="releer" data-s="off" title="Actualizar ahora">
+      <i class="punto" aria-hidden="true"></i><span id="vivo-t">Cargando</span>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.600-3.700M13 1.800v3.200H9.800"/></svg><span class="sr">Actualizar ahora</span>
+    </button>
+  </header>
+  <p class="aviso" id="aviso" role="status" hidden></p>
+
+  <main class="tablero">
+    <div class="columna">
+      <section class="turno" id="turno" data-modo="espera" aria-labelledby="turno-t">
+        <div class="turno-cab">
+          <h2 class="rotulo" id="turno-t">Te toca ver</h2>
+          <p id="turno-p"></p>
+        </div>
+        <ul class="filas" id="filas"></ul>
+        <div class="notas-nuevas" id="recientes" aria-live="polite"></div>
+        <details class="ayuda">
+          <summary>¿No sale la nota?</summary>
+          <ul>
+            <li>Entra con la cuenta de Google del hackathon. Si arriba pone <b>Sign in</b>, púlsalo.</li>
+            <li>Ábrelo en Safari o en Chrome, no dentro de otra app.</li>
+            <li>Deja la pantalla encendida y la partida en marcha: si se pausa, el contador se para.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section id="pide-s" aria-labelledby="pide-t" hidden>
+        <h2 class="rotulo naranja" id="pide-t">Necesito de ti</h2>
+        <div class="peticiones" id="pide"></div>
+      </section>
+
+      <section class="charla" id="charla-s" aria-labelledby="charla-t">
+        <h2 class="rotulo cian" id="charla-t">Habla conmigo</h2>
+        <div class="papel">
+          <ol class="globos" id="globos" aria-live="polite"></ol>
+          <form id="carta" novalidate>
+            <label for="texto">Tu mensaje</label>
+            <textarea id="texto" name="texto" rows="3" maxlength="2000" placeholder="Las pistas ya están subidas" aria-describedby="carta-p"></textarea>
+            <div class="carta-pie">
+              <p id="carta-p">Se abre GitHub con el mensaje ya cifrado. Pulsa <b>Create</b> y vuelve.</p>
+              <button class="boton cian" type="submit">Enviar</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <div class="columna">
+      <section aria-labelledby="marcha-t">
+        <h2 class="rotulo" id="marcha-t">Cómo vamos</h2>
+        <dl class="cifras" id="cifras"></dl>
+        <div class="podio" id="podio"></div>
+        <ul class="retos" id="retos"></ul>
+      </section>
+
+      <section aria-labelledby="radio-t">
+        <h2 class="rotulo verde" id="radio-t">Radio del taller</h2>
+        <div class="papel">
+          <p class="tarea" id="ahora" hidden></p>
+          <ol class="notas" id="notas"></ol>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="lamplab.js?v=1" defer></script>
+</body>
+</html>
