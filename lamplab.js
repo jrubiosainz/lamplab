@@ -172,7 +172,7 @@ function pon(id, html) {
   $(id).innerHTML = html;
 }
 const dibujo = (reto) => (RETOS.includes(reto) ? `<svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-${reto}"/></svg>` : '');
-const seguro = (url) => (/^https:\/\/(robot\.autonomous\.ai|github\.com|jrubiosainz\.github\.io)\//.test(url || '') ? esc(url) : '');
+const seguro = (url) => (/^(https:\/\/(robot\.autonomous\.ai|github\.com|jrubiosainz\.github\.io)\/|mailto:human@autonomous\.ai\?)/.test(url || '') ? esc(url) : '');
 
 function pulso() {
   const viejo = datos && Date.now() - new Date(datos.hecho) > 30 * 6e4;
