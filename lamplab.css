@@ -239,6 +239,7 @@ a { color: inherit; }
 .bad .ico { background: var(--magenta); }
 
 @media (max-width: 359px) {
+  .logo { font-size: 34px; }
   .turno-cab { padding-right: 92px; }
   .turno .lampara { width: 86px; }
   .carta-pie { display: grid; }
