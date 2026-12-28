@@ -15,7 +15,7 @@ const ICONO = {
   info: 'M8 7v5M8 3.5v.01',
 };
 const SELLO = { cola: 'En cola', programa: 'En obras', ensayos: 'Ensayando', jugando: 'Jugando', te_toca: 'Te toca', puntuando: 'Puntuándose' };
-const RETOS = ['shadow-theatre', 'my-home-gym', 'a-day-with-margaret', 'dj-club'];
+const RETOS = ['shadow-theatre', 'my-home-gym', 'a-day-with-margaret', 'dj-club', 'undertow'];
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -238,7 +238,7 @@ function pintaMarcha() {
   const dias = Math.max(0, Math.ceil((new Date(datos.cierra) - Date.now()) / 864e5));
   pon('cifras', [
     ['Puesto', nos.puesto ? `${nos.puesto}<small>.º</small>` : 'Sin nota'],
-    ['Puntos de 400', cifra(nos.total || 0)],
+    [`Puntos de ${100 * (datos.retos || RETOS).length}`, cifra(nos.total || 0)],
     ['Días que quedan', dias],
   ].map(([t, v]) => `<div class="cifra"><dt>${t}</dt><dd>${v}</dd></div>`).join(''));
   const podio = datos.tabla?.podio || [];
