@@ -15,7 +15,7 @@ const ICONO = {
   info: 'M8 7v5M8 3.5v.01',
 };
 const SELLO = { cola: 'En cola', programa: 'En obras', ensayos: 'Ensayando', jugando: 'Jugando', te_toca: 'Te toca', puntuando: 'Puntuándose' };
-const RETOS = ['shadow-theatre', 'my-home-gym', 'a-day-with-margaret', 'dj-club', 'undertow'];
+const RETOS = ['shadow-theatre', 'my-home-gym', 'a-day-with-margaret', 'dj-club', 'undertow', 'night-hatch'];
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
