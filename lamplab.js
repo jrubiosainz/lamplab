@@ -221,20 +221,45 @@ function pintaPide() {
   const lista = datos.pide || [];
   $('pide-s').hidden = !lista.length;
   pon('pide', lista.map((p) => `<article class="peticion"><h3>${esc(p.titulo)}</h3>${p.texto ? `<p>${rico(p.texto)}</p>` : ''}
-    ${p.fotos?.length ? `<div class="fotos">${p.fotos.map((f) => `<figure><button type="button" data-amplia aria-label="Ampliar: ${esc(f.pie)}"><img data-foto="${esc(f.id)}" alt="${esc(f.pie)}"></button><figcaption>${esc(f.pie)}</figcaption></figure>`).join('')}</div>` : ''}
+    ${p.fotos?.length ? `<div class="fotos">${p.fotos.map((f) => `<figure>${f.clip
+      ? `<button type="button" data-clip="${esc(f.clip)}" aria-label="Ver el vídeo: ${esc(f.pie)}"><img data-foto="${esc(f.id)}" alt=""><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M19 15v18l15-9Z"/></svg></button>`
+      : `<button type="button" data-amplia aria-label="Ampliar: ${esc(f.pie)}"><img data-foto="${esc(f.id)}" alt="${esc(f.pie)}"></button>`}<figcaption>${esc(f.pie)}</figcaption></figure>`).join('')}</div>` : ''}
     ${p.pasos?.length ? `<ol>${p.pasos.map((x) => `<li><span>${esc(x)}</span></li>`).join('')}</ol>` : ''}
     <footer>${seguro(p.enlace) ? `<a class="boton" href="${seguro(p.enlace)}">${esc(p.boton || 'Abrir')}</a>` : ''}
     <button type="button" class="enlace" data-contesta="${esc(p.titulo)}">Contestar</button></footer></article>`).join(''));
   cargaFotos();
 }
 
-/* Las fotos viajan cifradas como el resto; se piden una sola vez */
+/* Las fotos y los vídeos viajan cifrados como el resto; se piden una sola vez */
 const reveladas = new Map();
 async function revela(id) {
   const r = await fetch(`${FOTOS}${encodeURIComponent(id)}.json`);
   if (!r.ok) throw new Error(String(r.status));
   const f = await abre(await r.json(), llave);
-  return `data:image/jpeg;base64,${f.jpg}`;
+  return f.mp4 ? URL.createObjectURL(new Blob([deB64(f.mp4)], { type: 'video/mp4' })) : `data:image/jpeg;base64,${f.jpg}`;
+}
+/* Un vídeo solo se descarga cuando lo pulsa: puede estar gastando datos */
+async function ponClip(boton) {
+  const id = boton.dataset.clip, pie = boton.parentElement.querySelector('figcaption'), dice = (pie.dataset.dice ??= pie.textContent);
+  boton.disabled = true;
+  pie.textContent = `${dice} Cargando…`;
+  if (!reveladas.has(id)) reveladas.set(id, revela(id));
+  try {
+    const video = document.createElement('video');
+    video.src = await reveladas.get(id);
+    video.controls = video.playsInline = true;
+    video.poster = boton.querySelector('img').src;
+    video.setAttribute('aria-label', dice);
+    boton.replaceWith(video);
+    pie.textContent = dice;
+    video.focus({ preventScroll: true });
+    /* Tras la descarga, muchos móviles solo dejan arrancar sin sonido */
+    video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
+  } catch {
+    reveladas.delete(id);
+    boton.disabled = false;
+    pie.textContent = `${dice} No se ha podido cargar. Pulsa otra vez.`;
+  }
 }
 function cargaFotos() {
   document.querySelectorAll('img[data-foto]:not([src])').forEach(async (img) => {
@@ -345,6 +370,8 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (e.target.closest('#grande')) { $('grande').close(); return; }
+  const clip = e.target.closest('[data-clip]');
+  if (clip) { ponClip(clip); return; }
   const contesta = e.target.closest('[data-contesta]');
   if (contesta) {
     const campo = $('texto');
