@@ -193,6 +193,7 @@ a { color: inherit; }
 .globo.tu { justify-self: end; background: var(--cyan); border-radius: 16px 16px 3px 16px; }
 .globo.pendiente { background: var(--paper-2); border-style: dashed; }
 .globo p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.38; }
+.globo p a, .peticion p a, .notas span a { padding: 5px 0; font-weight: 700; color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .globo time, .globo small { display: block; margin-top: 4px; font: 600 15px/1.2 var(--label); letter-spacing: .01em; color: var(--ink-soft); }
 .globo.tu time { color: #0c3a45; }
 .globo.pendiente time { color: var(--ink-soft); }
@@ -222,7 +223,7 @@ a { color: inherit; }
 .retos { display: grid; gap: 12px; }
 .reto { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 4px 12px; padding: 13px 13px 13px 12px; background: var(--ink-2); border: 4px solid var(--k); border-radius: var(--radius); }
 .reto > svg { width: 46px; height: 46px; grid-row: span 2; }
-.reto-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.reto-cab { grid-column: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .reto h3 { font: 400 21px/1.1 var(--display); letter-spacing: .015em; text-transform: uppercase; }
 .reto h3 a { text-decoration: none; }
 .reto h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }

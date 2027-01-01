@@ -172,8 +172,13 @@ function pon(id, html) {
   puesto[id] = html;
   $(id).innerHTML = html;
 }
-const dibujo = (reto) => (RETOS.includes(reto) ? `<svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-${reto}"/></svg>` : '');
+const dibujo = (reto) => `<svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-${$(`i-${reto}`) ? esc(reto) : 'sala'}"/></svg>`;
 const seguro = (url) => (/^(https:\/\/(robot\.autonomous\.ai|github\.com|jrubiosainz\.github\.io)\/|mailto:human@autonomous\.ai\?)/.test(url || '') ? esc(url) : '');
+
+/* Las direcciones conocidas se pueden pulsar; las largas llevan un nombre corto */
+const SITIOS = { 'github.com': 'abrir en GitHub', 'robot.autonomous.ai': 'abrir en el concurso', 'jrubiosainz.github.io': 'abrir' };
+const rico = (texto) => esc(texto).replace(/https:\/\/(robot\.autonomous\.ai|github\.com|jrubiosainz\.github\.io)\/[^\s<]*[^\s<.,;:)\]]/g, (url, sitio) =>
+  `<a href="${url}" target="_blank" rel="noopener">${url.length > 62 ? SITIOS[sitio] : url.slice(8)}</a>`);
 
 function pulso() {
   const viejo = datos && Date.now() - new Date(datos.hecho) > 30 * 6e4;
@@ -215,7 +220,7 @@ function pintaTurno() {
 function pintaPide() {
   const lista = datos.pide || [];
   $('pide-s').hidden = !lista.length;
-  pon('pide', lista.map((p) => `<article class="peticion"><h3>${esc(p.titulo)}</h3>${p.texto ? `<p>${esc(p.texto)}</p>` : ''}
+  pon('pide', lista.map((p) => `<article class="peticion"><h3>${esc(p.titulo)}</h3>${p.texto ? `<p>${rico(p.texto)}</p>` : ''}
     ${p.fotos?.length ? `<div class="fotos">${p.fotos.map((f) => `<figure><button type="button" data-amplia aria-label="Ampliar: ${esc(f.pie)}"><img data-foto="${esc(f.id)}" alt="${esc(f.pie)}"></button><figcaption>${esc(f.pie)}</figcaption></figure>`).join('')}</div>` : ''}
     ${p.pasos?.length ? `<ol>${p.pasos.map((x) => `<li><span>${esc(x)}</span></li>`).join('')}</ol>` : ''}
     <footer>${seguro(p.enlace) ? `<a class="boton" href="${seguro(p.enlace)}">${esc(p.boton || 'Abrir')}</a>` : ''}
@@ -247,7 +252,7 @@ function pintaCharla() {
   baul.pon(CARTAS, cartas);
   const visibles = antiguos ? charla : charla.slice(-4), quedan = charla.length - visibles.length;
   const antes = quedan > 0 ? `<li class="antes"><button type="button" class="enlace" data-antes>${quedan === 1 ? 'Ver el mensaje anterior' : `Ver los ${quedan} anteriores`}</button></li>` : '';
-  const de = visibles.map((c) => `<li class="globo ${c.de === 'tu' ? 'tu' : ''}"><p>${esc(c.texto)}</p><time>${esc(cuando(c.t))}${c.de === 'tu' ? (c.leido ? ' · Leído' : ' · Recibido') : ''}</time></li>`);
+  const de = visibles.map((c) => `<li class="globo ${c.de === 'tu' ? 'tu' : ''}"><p>${rico(c.texto)}</p><time>${esc(cuando(c.t))}${c.de === 'tu' ? (c.leido ? ' · Leído' : ' · Recibido') : ''}</time></li>`);
   const mias = cartas.map((c) => `<li class="globo tu pendiente"><p>${esc(c.texto)}</p>${c.salio
     ? `<time>Enviado ${edad(c.t)}. ${Date.now() - new Date(c.t) < 6e5 ? 'El taller lo recoge enseguida.' : 'El taller todavía no lo ha recogido.'}</time>`
     : `<small>Falta pulsar <b>Create</b> en GitHub.</small><div class="acciones"><a class="enlace" href="${esc(c.enlace)}" target="_blank" rel="noopener">Abrir GitHub</a>
@@ -283,7 +288,7 @@ function pintaRadio() {
   pon('ahora', ahora ? `<b>Ahora mismo</b>${esc(ahora)}` : '');
   const radio = (datos.radio || []).slice(0, 12);
   pon('notas', radio.length ? radio.map((n) => `<li class="${esc(n.tipo)}"><time>${esc(mismoDia(n.t, Date.now()) ? hora(n.t) : new Date(n.t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }))}</time>
-    <i class="ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${ICONO[n.tipo] || ICONO.info}"/></svg></i><span>${esc(n.texto)}</span></li>`).join('')
+    <i class="ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${ICONO[n.tipo] || ICONO.info}"/></svg></i><span>${rico(n.texto)}</span></li>`).join('')
     : '<li class="info"><time></time><i class="ico"></i><span>Todavía no hay novedades.</span></li>');
 }
 function pinta() {
