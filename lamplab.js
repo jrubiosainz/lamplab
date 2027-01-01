@@ -239,17 +239,20 @@ function cargaFotos() {
   });
 }
 
+let antiguos = false;
 function pintaCharla() {
   const charla = datos.charla || [];
   const llegadas = new Set(charla.map((c) => c.id));
   const cartas = baul.lee(CARTAS, []).filter((c) => !llegadas.has(c.id));
   baul.pon(CARTAS, cartas);
-  const de = charla.slice(-14).map((c) => `<li class="globo ${c.de === 'tu' ? 'tu' : ''}"><p>${esc(c.texto)}</p><time>${esc(cuando(c.t))}</time></li>`);
+  const visibles = antiguos ? charla : charla.slice(-4), quedan = charla.length - visibles.length;
+  const antes = quedan > 0 ? `<li class="antes"><button type="button" class="enlace" data-antes>${quedan === 1 ? 'Ver el mensaje anterior' : `Ver los ${quedan} anteriores`}</button></li>` : '';
+  const de = visibles.map((c) => `<li class="globo ${c.de === 'tu' ? 'tu' : ''}"><p>${esc(c.texto)}</p><time>${esc(cuando(c.t))}</time></li>`);
   const mias = cartas.map((c) => `<li class="globo tu pendiente"><p>${esc(c.texto)}</p>${c.salio
     ? `<time>Enviado ${edad(c.t)}. El taller lo recoge enseguida.</time>`
     : `<small>Falta pulsar <b>Create</b> en GitHub.</small><div class="acciones"><a class="enlace" href="${esc(c.enlace)}" target="_blank" rel="noopener">Abrir GitHub</a>
       <button type="button" class="enlace" data-borra="${esc(c.id)}">Borrar</button></div>`}</li>`);
-  pon('globos', [...de, ...mias].join(''));
+  pon('globos', [antes, ...de, ...mias].join(''));
 }
 
 function pintaMarcha() {
@@ -345,6 +348,7 @@ document.addEventListener('click', (e) => {
     campo.focus({ preventScroll: true });
     campo.setSelectionRange(campo.value.length, campo.value.length);
   }
+  if (e.target.closest('[data-antes]')) { antiguos = true; pintaCharla(); return; }
   const borra = e.target.closest('[data-borra]');
   if (borra) {
     baul.pon(CARTAS, baul.lee(CARTAS, []).filter((c) => c.id !== borra.dataset.borra));

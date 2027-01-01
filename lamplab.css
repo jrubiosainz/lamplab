@@ -187,6 +187,7 @@ a { color: inherit; }
 /* Conversación */
 .globos { display: grid; gap: 13px; }
 .globos:not(:empty) { margin-bottom: 18px; }
+.antes { justify-self: center; }
 .globo { position: relative; justify-self: start; max-width: 88%; padding: 10px 14px 9px; background: #fff; border: 3px solid var(--k); border-radius: 16px 16px 16px 3px; }
 .globo.tu { justify-self: end; background: var(--cyan); border-radius: 16px 16px 3px 16px; }
 .globo.pendiente { background: var(--paper-2); border-style: dashed; }
