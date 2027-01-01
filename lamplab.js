@@ -217,26 +217,46 @@ function pintaTurno() {
     `<li><b>${cifra(v.nota)}</b><span>${esc(v.nombre)} <small>${esc(v.t ? cuando(v.t) : '')}</small></span></li>`).join('')}</ul>` : '');
 }
 
+/* De una petición larga se ve el primer párrafo; el resto y las fotos numerosas esperan plegados */
+const desplegadas = new Set();
 function pintaPide() {
   const lista = datos.pide || [];
   $('pide-s').hidden = !lista.length;
-  pon('pide', lista.map((p) => `<article class="peticion"><h3>${esc(p.titulo)}</h3>${p.texto ? `<p>${rico(p.texto)}</p>` : ''}
-    ${p.fotos?.length ? `<div class="fotos">${p.fotos.map((f) => `<figure>${f.clip
-      ? `<button type="button" data-clip="${esc(f.clip)}" aria-label="Ver el vídeo: ${esc(f.pie)}"><img data-foto="${esc(f.id)}" alt=""><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M19 15v18l15-9Z"/></svg></button>`
-      : `<button type="button" data-amplia aria-label="Ampliar: ${esc(f.pie)}"><img data-foto="${esc(f.id)}" alt="${esc(f.pie)}"></button>`}<figcaption>${esc(f.pie)}</figcaption></figure>`).join('')}</div>` : ''}
+  pon('pide', lista.map((p) => {
+    const [entrada, ...otros] = (p.texto || '').split('\n\n'), resto = otros.join('\n\n'), cuantas = p.fotos?.length || 0;
+    const fotos = cuantas ? `<div class="fotos">${p.fotos.map((f) => `<figure>${f.clip
+      ? `<button type="button" data-clip="${esc(f.clip)}" data-guarda="${esc(f.guarda || '')}" aria-label="Ver el vídeo: ${esc(f.pie)}"><img data-foto="${esc(f.id)}" alt=""><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M19 15v18l15-9Z"/></svg></button>`
+      : `<button type="button" data-amplia aria-label="Ampliar: ${esc(f.pie)}"><img data-foto="${esc(f.id)}" alt="${esc(f.pie)}"></button>`}<figcaption>${esc(f.pie)}</figcaption></figure>`).join('')}</div>` : '';
+    const muchas = cuantas > 4, mas = `${resto ? `<p>${rico(resto)}</p>` : ''}${muchas ? fotos : ''}`;
+    const dice = muchas ? `Leer más y ver ${p.fotos.every((f) => f.clip) ? `los ${cuantas} vídeos` : `las ${cuantas} imágenes`}` : 'Leer más';
+    return `<article class="peticion"><h3>${esc(p.titulo)}</h3>${entrada ? `<p>${rico(entrada)}</p>` : ''}
+    ${resto.length > 300 || muchas ? `<details class="mas" data-de="${esc(p.id)}" data-dice="${dice}"><summary>${dice}</summary>${mas}</details>` : mas}${muchas ? '' : fotos}
     ${p.pasos?.length ? `<ol>${p.pasos.map((x) => `<li><span>${esc(x)}</span></li>`).join('')}</ol>` : ''}
+    ${p.opciones?.length ? `<div class="opciones">${p.opciones.map((x, i) => `<button type="button" data-contesta="${esc(p.titulo)}" data-opcion="${i + 1}. ${esc(x)}"><b>${i + 1}</b><span>${esc(x)}</span></button>`).join('')}</div>` : ''}
     <footer>${seguro(p.enlace) ? `<a class="boton" href="${seguro(p.enlace)}">${esc(p.boton || 'Abrir')}</a>` : ''}
-    <button type="button" class="enlace" data-contesta="${esc(p.titulo)}">Contestar</button></footer></article>`).join(''));
+    <button type="button" class="enlace" data-contesta="${esc(p.titulo)}">${p.opciones?.length ? 'Contestar otra cosa' : 'Contestar'}</button></footer></article>`;
+  }).join(''));
+  document.querySelectorAll('.mas').forEach((d) => { d.open = desplegadas.has(d.dataset.de); });
   cargaFotos();
 }
+/* «toggle» no burbujea: se escucha al bajar */
+document.addEventListener('toggle', (e) => {
+  const d = e.target;
+  if (!d.matches?.('.mas')) return;
+  desplegadas[d.open ? 'add' : 'delete'](d.dataset.de);
+  d.firstElementChild.textContent = d.open ? 'Recoger' : d.dataset.dice;
+  cargaFotos();
+}, true);
 
 /* Las fotos y los vídeos viajan cifrados como el resto; se piden una sola vez */
-const reveladas = new Map();
+const reveladas = new Map(), videos = new Map();
 async function revela(id) {
   const r = await fetch(`${FOTOS}${encodeURIComponent(id)}.json`);
   if (!r.ok) throw new Error(String(r.status));
   const f = await abre(await r.json(), llave);
-  return f.mp4 ? URL.createObjectURL(new Blob([deB64(f.mp4)], { type: 'video/mp4' })) : `data:image/jpeg;base64,${f.jpg}`;
+  if (!f.mp4) return `data:image/jpeg;base64,${f.jpg}`;
+  videos.set(id, new Blob([deB64(f.mp4)], { type: 'video/mp4' }));
+  return URL.createObjectURL(videos.get(id));
 }
 /* Un vídeo solo se descarga cuando lo pulsa: puede estar gastando datos */
 async function ponClip(boton) {
@@ -252,6 +272,7 @@ async function ponClip(boton) {
     video.setAttribute('aria-label', dice);
     boton.replaceWith(video);
     pie.textContent = dice;
+    if (boton.dataset.guarda) pie.insertAdjacentHTML('afterend', `<button type="button" class="enlace" data-baja="${esc(id)}" data-nombre="${esc(boton.dataset.guarda)}">Guardar o compartir el vídeo</button>`);
     video.focus({ preventScroll: true });
     /* Tras la descarga, muchos móviles solo dejan arrancar sin sonido */
     video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
@@ -261,8 +282,17 @@ async function ponClip(boton) {
     pie.textContent = `${dice} No se ha podido cargar. Pulsa otra vez.`;
   }
 }
+/* En el móvil sale el menú de compartir (Fotos, X…); en el ordenador se descarga */
+async function baja(boton) {
+  const nombre = boton.dataset.nombre, fichero = new File([videos.get(boton.dataset.baja)], nombre, { type: 'video/mp4' });
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [fichero] })) {
+    try { await navigator.share({ files: [fichero] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  Object.assign(document.createElement('a'), { href: boton.parentElement.querySelector('video').src, download: nombre }).click();
+}
 function cargaFotos() {
   document.querySelectorAll('img[data-foto]:not([src])').forEach(async (img) => {
+    if (img.closest('details:not([open])')) return;
     const id = img.dataset.foto;
     if (!reveladas.has(id)) reveladas.set(id, revela(id));
     try { img.src = await reveladas.get(id); } catch { reveladas.delete(id); }
@@ -372,13 +402,21 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('#grande')) { $('grande').close(); return; }
   const clip = e.target.closest('[data-clip]');
   if (clip) { ponClip(clip); return; }
+  const bajable = e.target.closest('[data-baja]');
+  if (bajable) { baja(bajable); return; }
   const contesta = e.target.closest('[data-contesta]');
   if (contesta) {
-    const campo = $('texto');
-    if (!campo.value.trim()) campo.value = `${contesta.dataset.contesta}: `;
-    $('charla-s').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    campo.focus({ preventScroll: true });
-    campo.setSelectionRange(campo.value.length, campo.value.length);
+    /* Cada petición ocupa una línea: se pueden contestar varias en un mismo mensaje */
+    const campo = $('texto'), de = `${contesta.dataset.contesta}: `, opcion = contesta.dataset.opcion || '';
+    const lineas = campo.value.split('\n').filter((l) => l.trim()), previa = lineas.findIndex((l) => l.startsWith(de.trim()));
+    const nueva = de + opcion.replace(/ ?…$/, ': ');
+    if (previa < 0) lineas.push(nueva); else if (opcion) lineas[previa] = nueva;
+    campo.value = lineas.join('\n');
+    baul.pon(BORRADOR, campo.value);
+    $('carta').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    /* Con la opción completa no hace falta el teclado: queda pulsar Enviar */
+    if (opcion && !opcion.endsWith('…')) $('carta').querySelector('[type=submit]').focus({ preventScroll: true });
+    else { campo.focus({ preventScroll: true }); campo.setSelectionRange(campo.value.length, campo.value.length); }
   }
   if (e.target.closest('[data-antes]')) { antiguos = true; pintaCharla(); return; }
   const borra = e.target.closest('[data-borra]');
