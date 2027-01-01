@@ -242,14 +242,14 @@ function cargaFotos() {
 let antiguos = false;
 function pintaCharla() {
   const charla = datos.charla || [];
-  const llegadas = new Set(charla.map((c) => c.id));
+  const llegadas = new Set(datos.recibidas || charla.map((c) => c.id));
   const cartas = baul.lee(CARTAS, []).filter((c) => !llegadas.has(c.id));
   baul.pon(CARTAS, cartas);
   const visibles = antiguos ? charla : charla.slice(-4), quedan = charla.length - visibles.length;
   const antes = quedan > 0 ? `<li class="antes"><button type="button" class="enlace" data-antes>${quedan === 1 ? 'Ver el mensaje anterior' : `Ver los ${quedan} anteriores`}</button></li>` : '';
-  const de = visibles.map((c) => `<li class="globo ${c.de === 'tu' ? 'tu' : ''}"><p>${esc(c.texto)}</p><time>${esc(cuando(c.t))}</time></li>`);
+  const de = visibles.map((c) => `<li class="globo ${c.de === 'tu' ? 'tu' : ''}"><p>${esc(c.texto)}</p><time>${esc(cuando(c.t))}${c.de === 'tu' ? (c.leido ? ' · Leído' : ' · Recibido') : ''}</time></li>`);
   const mias = cartas.map((c) => `<li class="globo tu pendiente"><p>${esc(c.texto)}</p>${c.salio
-    ? `<time>Enviado ${edad(c.t)}. El taller lo recoge enseguida.</time>`
+    ? `<time>Enviado ${edad(c.t)}. ${Date.now() - new Date(c.t) < 6e5 ? 'El taller lo recoge enseguida.' : 'El taller todavía no lo ha recogido.'}</time>`
     : `<small>Falta pulsar <b>Create</b> en GitHub.</small><div class="acciones"><a class="enlace" href="${esc(c.enlace)}" target="_blank" rel="noopener">Abrir GitHub</a>
       <button type="button" class="enlace" data-borra="${esc(c.id)}">Borrar</button></div>`}</li>`);
   pon('globos', [antes, ...de, ...mias].join(''));
