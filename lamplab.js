@@ -8,6 +8,7 @@ const FUENTES = LOCAL ? [{ url: './datos.json' }] : [
   { url: `https://api.github.com/repos/${REPO}/contents/datos.json?ref=datos`, tipo: 'application/vnd.github.raw+json' },
   { url: `https://raw.githubusercontent.com/${REPO}/datos/datos.json` },
 ];
+const FOTOS = LOCAL ? './fotos/' : `https://raw.githubusercontent.com/${REPO}/fotos/`;
 const ICONO = {
   win: 'M4 3h8v4a4 4 0 0 1-8 0ZM8 11v3M5 14h6',
   good: 'm3 8.5 3.5 3.5L13 4.5',
@@ -215,9 +216,27 @@ function pintaPide() {
   const lista = datos.pide || [];
   $('pide-s').hidden = !lista.length;
   pon('pide', lista.map((p) => `<article class="peticion"><h3>${esc(p.titulo)}</h3>${p.texto ? `<p>${esc(p.texto)}</p>` : ''}
+    ${p.fotos?.length ? `<div class="fotos">${p.fotos.map((f) => `<figure><button type="button" data-amplia aria-label="Ampliar: ${esc(f.pie)}"><img data-foto="${esc(f.id)}" alt="${esc(f.pie)}"></button><figcaption>${esc(f.pie)}</figcaption></figure>`).join('')}</div>` : ''}
     ${p.pasos?.length ? `<ol>${p.pasos.map((x) => `<li><span>${esc(x)}</span></li>`).join('')}</ol>` : ''}
     <footer>${seguro(p.enlace) ? `<a class="boton" href="${seguro(p.enlace)}">${esc(p.boton || 'Abrir')}</a>` : ''}
     <button type="button" class="enlace" data-contesta="${esc(p.titulo)}">Contestar</button></footer></article>`).join(''));
+  cargaFotos();
+}
+
+/* Las fotos viajan cifradas como el resto; se piden una sola vez */
+const reveladas = new Map();
+async function revela(id) {
+  const r = await fetch(`${FOTOS}${encodeURIComponent(id)}.json`);
+  if (!r.ok) throw new Error(String(r.status));
+  const f = await abre(await r.json(), llave);
+  return `data:image/jpeg;base64,${f.jpg}`;
+}
+function cargaFotos() {
+  document.querySelectorAll('img[data-foto]:not([src])').forEach(async (img) => {
+    const id = img.dataset.foto;
+    if (!reveladas.has(id)) reveladas.set(id, revela(id));
+    try { img.src = await reveladas.get(id); } catch { reveladas.delete(id); }
+  });
 }
 
 function pintaCharla() {
@@ -308,6 +327,16 @@ document.addEventListener('click', (e) => {
     if (fila.dataset.s === 'lista') baul.pon(ABIERTAS, { ...baul.lee(ABIERTAS, {}), [fila.dataset.id]: Date.now() });
     return;
   }
+  const amplia = e.target.closest('[data-amplia]');
+  if (amplia?.firstElementChild.src) {
+    const grande = $('grande'), foto = grande.querySelector('img');
+    foto.src = amplia.firstElementChild.src;
+    foto.alt = amplia.firstElementChild.alt;
+    grande.showModal();
+    grande.scrollLeft = (grande.scrollWidth - grande.clientWidth) / 2;
+    return;
+  }
+  if (e.target.closest('#grande')) { $('grande').close(); return; }
   const contesta = e.target.closest('[data-contesta]');
   if (contesta) {
     const campo = $('texto');

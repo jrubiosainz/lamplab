@@ -171,6 +171,16 @@ a { color: inherit; }
 .peticion ol { display: grid; gap: 8px; margin-top: 13px; counter-reset: paso; }
 .peticion li { display: grid; grid-template-columns: 27px minmax(0, 1fr); gap: 10px; font-weight: 600; line-height: 1.35; counter-increment: paso; }
 .peticion li::before { content: counter(paso); display: grid; place-items: center; width: 27px; height: 27px; margin-top: -2px; font: 400 16px/1 var(--display); color: var(--k); background: var(--orange); border: 2px solid var(--k); border-radius: 50%; }
+.fotos { display: grid; gap: 14px; margin-top: 14px; }
+.fotos figure { margin: 0; }
+.fotos button { display: block; width: 100%; padding: 0; overflow: clip; background: var(--ink-2); border: 3px solid var(--k); border-radius: var(--radius); cursor: zoom-in; }
+.fotos img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.fotos img:not([src]) { visibility: hidden; }
+.fotos figcaption { margin-top: 6px; font: 600 16px/1.3 var(--label); letter-spacing: .01em; color: var(--ink-soft); }
+.grande { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; overflow: auto; background: #0b0806; border: 0; cursor: zoom-out; }
+.grande[open] { display: grid; align-items: center; }
+.grande img { display: block; width: max(100vw, 130vh); max-width: none; height: auto; }
+.grande .boton { position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); }
 .peticion footer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 17px; }
 .peticion .boton { background: var(--orange); }
 
